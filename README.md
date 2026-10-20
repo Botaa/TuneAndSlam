@@ -2,12 +2,51 @@
 
 > Tune. Learn. Play.
 
-## Implementation status — v0.1
+## Implementation status — v0.5
 
-Sprint 1's application is implemented with Next.js, React, TypeScript and Tailwind:
-chromatic/guitar modes, Standard and Drop D targets, automatic or manual string
+The application is implemented with Next.js, React, TypeScript and Tailwind:
+chromatic/guitar modes, all six Phase 2 presets, automatic or manual string
 selection, local YIN pitch detection, stabilized note/frequency/cents display,
 microphone start/stop/cancel and actionable permission/device errors.
+
+Phase 2 adds Standard, Drop D, Half Step Down, D Standard, Drop C and Open G,
+plus named custom six-string tunings that can be created, edited and deleted.
+Custom tunings and the selected preset are stored in this browser's localStorage.
+Notes include octaves and accept sharps/flats (E1–E6); physical string order is
+preserved. Storage failures are reported without blocking the tuner. A string
+held within ±5 cents for 600 ms receives a session checkmark.
+
+The starting checkout contained configuration and this roadmap but no application
+source, so v0.2 also restores the tuner foundation described by Sprint 1.
+
+Phase 3 adds `/metronome/`: 40–240 BPM, start/stop, tap tempo, 4/4 time,
+an accented first beat and a visual beat indicator. Tempo can change during
+playback. A Web Audio clock scheduler queues clicks 100 ms ahead; a 25 ms
+JavaScript wake-up only fills that queue. Delayed wake-ups skip missed beats
+instead of producing a burst. Sounds are synthesized locally with no downloaded
+samples or microphone permission. Playback stops on navigation, hidden tabs and
+audio interruption. Other time signatures and subdivisions are future work.
+
+Phase 4 adds an installable PWA manifest, app icons, offline readiness and install
+instructions, plus a versioned service worker generated from the complete static
+export. After “Ready offline” appears, the tuner, metronome, tuning library and all
+six preset pages can reopen without a server connection, including pages not
+previously visited. Local custom tunings remain in browser storage. Updates wait
+for “Update & reload” or for all old app tabs to close; an explicit update reloads
+open app tabs and stops audio. Browser storage eviction or clearing site data
+removes offline availability until the next successful online visit.
+
+Phase 5 adds `/chords/` and nine static chord pages: C, D, E, F, G, A, Am, Dm
+and Em. Each page includes an accessible fretboard diagram, finger numbers,
+open/muted string markers, chord tones, a string-by-string fret/note table and
+locally synthesized reference playback. F major includes a first-fret barre.
+The library and playback are precached for offline use. Alternate fingerings and
+the chord trainer remain later work.
+
+Following phone feedback, the tuner amplitude gate is now 0.00002 RMS (about
+−94 dBFS), with an input meter that displays this quieter range. Periodicity
+confidence remains unchanged; faint-note tests do not establish real-phone
+accuracy or solve poor signal-to-noise ratios.
 
 ### Run locally
 
@@ -25,17 +64,26 @@ localhost. Allow microphone access, choose a tuning, and pluck one open string.
 npm test
 npm run typecheck
 npm run build
+npm run preview
 ```
+
+PWA testing uses `http://127.0.0.1:4173/` from `npm run preview`. Development mode
+does not register a service worker. Keep the preview on its separate port to
+avoid a production cache masking development changes.
 
 The production build exports static files to `out/`, suitable for static HTTPS
 hosting including Cloudflare. The app has no backend dependency, external font,
-analytics or audio upload. `/` and `/tuner/` both open the tuner.
+analytics or audio upload. `/` and `/tuner/` both open the tuner; `/metronome/`
+opens the metronome. `/tunings/` lists presets, with direct links such as
+`/tunings/standard/`, `/tunings/drop-d/` and `/tunings/drop-c/`.
 Source is kept in this existing repository instead of adding monorepo tooling.
 
 The implementation is ready for physical-device acceptance testing; domain
 registration/DNS and real guitar/Android/iOS verification are not completed.
-See [the validation checklist](docs/validation.md). PWA caching, custom tunings
-and the metronome remain in their later roadmap phases.
+See [the validation checklist](docs/validation.md) and
+[deployment instructions](docs/deployment.md). The v0.4 implementation and
+offline preview are ready; a public deployment, DNS and physical-device
+installation/audio acceptance are not claimed as completed.
 
 TuneAndSlam is a free, browser-first guitar platform focused on practical tools, learning, song-specific tuning information, and later community-created tablature.
 

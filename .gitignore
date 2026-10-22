@@ -7,3 +7,7 @@ out/
 .openai/*.zip
 .openai/*.tar.gz
 coverage/
+api/bin/
+api/obj/
+api/.keys/
+api/appsettings.*.json

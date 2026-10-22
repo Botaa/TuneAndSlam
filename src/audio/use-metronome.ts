@@ -3,11 +3,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Beat, BeatScheduler } from "./metronome";
 
-export function useMetronome(bpm: number) {
+export function useMetronome(bpm: number, accentEvery = 4) {
   const tempo = useRef(bpm);
   useEffect(() => { tempo.current = bpm; }, [bpm]);
   const [status, setStatus] = useState<"stopped" | "starting" | "playing">("stopped");
   const [beat, setBeat] = useState<number | null>(null);
+  const [ordinal, setOrdinal] = useState<number | null>(null);
   const [error, setError] = useState("");
   const generation = useRef(0);
   const resources = useRef<{ context?: AudioContext; timer?: ReturnType<typeof setTimeout>; frame?: number }>({});
@@ -28,6 +29,7 @@ export function useMetronome(bpm: number) {
     release();
     setStatus("stopped");
     setBeat(null);
+    setOrdinal(null);
   }, [release]);
 
   useEffect(() => {
@@ -39,6 +41,7 @@ export function useMetronome(bpm: number) {
   const start = async () => {
     release();
     setBeat(null);
+    setOrdinal(null);
     setError("");
     const request = generation.current;
     if (!window.AudioContext) {
@@ -66,9 +69,10 @@ export function useMetronome(bpm: number) {
         for (const event of scheduler.schedule(context.currentTime, tempo.current)) {
           const oscillator = context.createOscillator();
           const gain = context.createGain();
-          oscillator.frequency.value = event.index === 0 ? 1200 : 800;
+          const accented = event.ordinal % accentEvery === 0;
+          oscillator.frequency.value = accented ? 1200 : 800;
           gain.gain.setValueAtTime(0, event.time);
-          gain.gain.linearRampToValueAtTime(event.index === 0 ? 0.3 : 0.2, event.time + 0.002);
+          gain.gain.linearRampToValueAtTime(accented ? 0.3 : 0.2, event.time + 0.002);
           gain.gain.exponentialRampToValueAtTime(0.001, event.time + 0.045);
           oscillator.connect(gain);
           gain.connect(context.destination);
@@ -83,7 +87,7 @@ export function useMetronome(bpm: number) {
         if (request !== generation.current) return;
         let latest: Beat | undefined;
         while (pending.length && pending[0].time <= context.currentTime) latest = pending.shift();
-        if (latest) setBeat(latest.index);
+        if (latest) { setBeat(latest.index); setOrdinal(latest.ordinal); }
         resources.current.frame = requestAnimationFrame(paint);
       };
       schedule();
@@ -96,5 +100,5 @@ export function useMetronome(bpm: number) {
     }
   };
 
-  return { status, beat, error, start, stop };
+  return { status, beat, ordinal, error, start, stop };
 }

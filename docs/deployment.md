@@ -1,4 +1,13 @@
-# v0.4 static deployment
+# Deployment
+
+## Accounts (v0.9 and later)
+
+The public tools remain a static export. Accounts additionally need the API,
+PostgreSQL and Google OAuth configuration described in [accounts.md](accounts.md).
+Route /api/* to the API on the same HTTPS origin and bypass CDN caching for it.
+The static-only instructions below do not enable Google login or cloud favorites.
+
+## Static tools
 
 Build with Node.js 22.12+ using `npm ci`, `npm test`, and `npm run build`.
 Publish the complete `out/` directory at the root of an HTTPS origin.

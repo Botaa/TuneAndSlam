@@ -78,11 +78,52 @@ describe("local pitch detection", () => {
   it("waits for stable readings and discards old notes on silence or a string change", () => {
     const smoother = new PitchSmoother();
     expect(smoother.push(110)).toBeNull();
-    expect(smoother.push(110.2)).toBeNull();
+    expect(smoother.push(110.2)).toBeCloseTo(110.1);
     expect(smoother.push(109.9)).toBe(110);
     expect(smoother.push(220)).toBeNull();
     expect(smoother.push(null)).toBeNull();
     expect(smoother.push(110)).toBeNull();
+  });
+  it("bridges a single rejected frame but clears stale pitches after sustained silence", () => {
+    const smoother = new PitchSmoother();
+    expect(smoother.push(110)).toBeNull();
+    expect(smoother.push(null)).toBeNull();
+    expect(smoother.push(110.2)).toBeCloseTo(110.1);
+    expect(smoother.push(null)).toBeNull();
+    expect(smoother.push(null)).toBeNull();
+    expect(smoother.push(110)).toBeNull();
+    expect(smoother.push(220)).toBeNull();
+    expect(smoother.push(220.2)).toBeCloseTo(220.1);
+  });
+  it("finds decaying guitar fundamentals under stronger high-frequency noise", () => {
+    for (const sampleRate of [44100, 48000, 96000]) {
+      for (const note of ["C2", "E2", "A2", "D3", "G3", "B3", "E4"]) {
+        const hz = midiToFrequency(noteToMidi(note));
+        let seed = 47;
+        const samples = Float32Array.from({ length: sampleRate === 96000 ? 16384 : 8192 }, (_, i) => {
+          seed = (1664525 * seed + 1013904223) >>> 0;
+          const time = i / sampleRate;
+          const phase = 2 * Math.PI * hz * time;
+          return 0.001 * Math.exp(-time * 5) * (Math.sin(phase) + 0.7 * Math.sin(phase * 2) + 0.4 * Math.sin(phase * 3)) +
+            0.002 * Math.sin(2 * Math.PI * 6500 * time) + 0.0005 * (seed / 2 ** 32 - 0.5);
+        });
+        const result = detectPitch(samples, sampleRate);
+        expect(result, `${note} at ${sampleRate}`).not.toBeNull();
+        expect(Math.abs(centsOff(result!, hz)), note).toBeLessThan(5);
+      }
+    }
+  });
+  it("rejects isolated hiss and handles supported range endpoints", () => {
+    const hiss = Float32Array.from({ length: 8192 }, (_, i) => 0.01 * Math.sin(2 * Math.PI * 6500 * i / 48000));
+    expect(detectPitch(hiss, 48000)).toBeNull();
+    for (const note of ["E1", "E6"]) {
+      const hz = midiToFrequency(noteToMidi(note));
+      const signal = Float32Array.from({ length: 8192 }, (_, i) => 0.05 * Math.sin(2 * Math.PI * hz * i / 48000));
+      const result = detectPitch(signal, 48000);
+      expect(result).not.toBeNull();
+      expect(Math.abs(centsOff(result!, hz))).toBeLessThan(5);
+    }
+    expect(detectPitch(new Float32Array(12), 48000)).toBeNull();
   });
   it("accepts ten-times fainter guitar signals without accepting equally quiet broadband noise", () => {
     for (const sampleRate of [44100, 48000]) {

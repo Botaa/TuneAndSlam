@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import PwaStatus from "@/components/pwa-status";
+import { AccountProvider } from "@/components/account-provider";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -16,11 +17,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <a className="skip-link" href="#main">Skip to content</a>
     <header className="site-header">
       <a className="brand" href="/" aria-label="TuneAndSlam home"><span className="brand-icon">T/S</span> Tune<span>&</span>Slam</a>
-      <nav aria-label="Main navigation"><a href="/tuner/">Tuner</a><a href="/metronome/">Metronome</a><a href="/tunings/">Tunings</a><a href="/chords/">Chords</a></nav>
+      <nav aria-label="Main navigation"><a href="/tuner/">Tuner</a><a href="/metronome/">Metronome</a><a href="/tunings/">Tunings</a><a href="/chords/">Chords</a><a href="/chord-trainer/">Practice</a><a href="/songs/">Songs</a><a href="/account/">Account</a></nav>
       <span className="tagline">Tune. Learn. Play.</span>
     </header>
-    {children}
+    <AccountProvider>{children}</AccountProvider>
     <PwaStatus />
-    <footer className="shell footer"><span>Tune<span className="accent">&</span>Slam</span><span>Made for the moments before the music.</span><span>v0.5 · Tune. Learn. Play.</span></footer>
+    <footer className="shell footer"><span>Tune<span className="accent">&</span>Slam</span><a href="/help/">Help & troubleshooting</a><span>v1.0.0-rc.1 · Tune. Learn. Play.</span></footer>
   </body></html>;
 }

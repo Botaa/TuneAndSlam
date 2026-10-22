@@ -32,6 +32,8 @@ self.addEventListener("fetch", (event) => {
   const request = event.request;
   const url = new URL(request.url);
   if (request.method !== "GET" || url.origin !== self.location.origin) return;
+  // Never cache authentication, account data or OAuth navigation/failures.
+  if (url.pathname === "/api" || url.pathname.startsWith("/api/")) return;
   event.respondWith((async () => {
     const cache = await caches.open(CACHE);
     // Full-document navigation ignores query strings. Asset/RSC requests retain them.

@@ -2,7 +2,7 @@
 
 > Tune. Learn. Play.
 
-## Implementation status — v0.5
+## Implementation status — v0.9.0
 
 The application is implemented with Next.js, React, TypeScript and Tailwind:
 chromatic/guitar modes, all six Phase 2 presets, automatic or manual string
@@ -40,13 +40,64 @@ Phase 5 adds `/chords/` and nine static chord pages: C, D, E, F, G, A, Am, Dm
 and Em. Each page includes an accessible fretboard diagram, finger numbers,
 open/muted string markers, chord tones, a string-by-string fret/note table and
 locally synthesized reference playback. F major includes a first-fret barre.
-The library and playback are precached for offline use. Alternate fingerings and
-the chord trainer remain later work.
+The library and playback are precached for offline use. Alternate fingerings remain later work.
+
+Phase 6 adds /chord-trainer/: editable looping progressions (up to eight steps),
+random practice from a selected chord set, 40–240 BPM, 1/2/3/4/6/8 beats per
+chord, a current chord diagram, next chord preview and visual beat countdown.
+The default is G → D → Em → C at 80 BPM, switching every four beats. It reuses
+the metronome's Web Audio scheduler and absolute beat position, including after
+timer stalls. Each chord's first beat is accented. Tempo can change live; stop
+before editing chords or the switch interval. Practice stops when hidden or
+navigating away, restarts from the beginning and works offline. Settings are
+session-only; microphone recognition and grading are not part of this phase.
+
+Phase 7 adds a curated song catalogue: /songs/ with title/artist/tuning search
+and combined filters, nine /songs/{artist}/{song}/ pages, /artists/ and seven
+artist pages. Entries carry source links, review dates and arrangement context;
+unknown tempo/key/capo/difficulty values are explicitly shown as unverified.
+The initial catalogue is a typed, build-time dataset in src/lib/songs.ts. Updates
+require a build and PWA refresh. No ASP.NET API or PostgreSQL service is introduced
+for this read-only collection; shared editing and live catalogue updates will
+require that backend later. Search and all bundled entries also work offline.
+Canonical metadata, a sitemap, robots.txt and song structured data are generated
+for the intended tuneandslam.com domain; this does not claim a public deployment.
+Phase 8 adds Tune my guitar links on every song detail page. Shareable
+/tuner/?song={artist}/{slug}&tuning={preset} links select the catalogue tuning
+on load, ahead of the previously saved selection, and display song context,
+capo guidance and a return link. Standalone /tuner/?tuning=drop-d links also work.
+Explicit /tunings/{preset}/ routes retain priority. A valid song's catalogue
+value takes priority over a conflicting tuning query. Unknown links fall back
+to a valid query preset or the saved selection with an explanatory message.
+Link initialization does not overwrite saved preferences or custom tunings and
+works even if storage is blocked. Manual tuning changes retain existing save
+behavior; Restore returns to the song's guitar setup. Microphone start remains
+manual. Query handling runs on the client to preserve static export support.
+Code and unit tests only were completed for v0.8.0; build, browser and physical
+device acceptance are left to the owner as requested.
+
+Phase 9 adds Google accounts and private favorites for catalogue songs and system
+tunings. The frontend /account/ page and save/remove controls use a same-origin
+ASP.NET Core 10 API in api/, with EF Core/PostgreSQL persistence, secure cookie
+sessions, CSRF checks and user-scoped queries. Account data is excluded from
+service-worker caching and browser persistent storage. Anonymous tools still
+work without the backend; an unavailable account service is reported explicitly.
+Google OAuth credentials, a database/schema, persistent data-protection keys and
+an HTTPS proxy routing /api/* must be configured by the deployment owner. The
+static preview alone does not provide accounts. See [account setup](docs/accounts.md).
+Cloud custom tunings and public profiles remain later work. For this milestone,
+only code and frontend unit tests were completed; no backend build, migrations,
+live OAuth or browser verification was run, as requested.
 
 Following phone feedback, the tuner amplitude gate is now 0.00002 RMS (about
-−94 dBFS), with an input meter that displays this quieter range. Periodicity
-confidence remains unchanged; faint-note tests do not establish real-phone
-accuracy or solve poor signal-to-noise ratios.
+−94 dBFS), with an input meter that displays this quieter range.
+The v0.5.1 follow-up also filters high-frequency interference before YIN, uses
+longer analysis windows and requires two consistent readings instead of three.
+An isolated rejected frame preserves the candidate history without displaying a
+stale pitch; two missing frames clear it. The YIN difference threshold is now 0.2.
+Faint/noisy synthetic tests do not establish real-phone accuracy or solve all
+poor signal-to-noise ratios. Microphone details show raw level and candidate Hz
+to distinguish capture problems from pitch rejection.
 
 ### Run locally
 

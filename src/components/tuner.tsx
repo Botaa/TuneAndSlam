@@ -6,11 +6,16 @@ import { MIN_SIGNAL_RMS } from "@/audio/pitch";
 import { centsOff, frequencyToMidi, midiToFrequency, midiToNote, nearestString, noteToMidi } from "@/lib/music";
 import { EMPTY_SAVED, MAX_CUSTOM_TUNINGS, parseSavedTunings, SavedTunings, saveTunings, STORAGE_KEY } from "@/lib/storage";
 import { normalizeNote, PRESETS, Tuning, validateTuning } from "@/lib/tunings";
+import { artistFor, Song, songPath, tuningFor } from "@/lib/songs";
+import { resolveTunerLink } from "@/lib/tuner-link";
+import FavoriteButton from "./favorite-button";
 
 export default function Tuner({ initialTuningId }: { initialTuningId?: string }) {
   const [saved, setSaved] = useState<SavedTunings>({ ...EMPTY_SAVED, selectedId: initialTuningId ?? EMPTY_SAVED.selectedId });
   const [ready, setReady] = useState(false);
   const [storageMessage, setStorageMessage] = useState("");
+  const [song, setSong] = useState<Song | undefined>(undefined);
+  const [linkMessage, setLinkMessage] = useState("");
   const [notice, setNotice] = useState("");
   const [mode, setMode] = useState<"guitar" | "chromatic">("guitar");
   const [manual, setManual] = useState<number | null>(null);
@@ -25,11 +30,15 @@ export default function Tuner({ initialTuningId }: { initialTuningId?: string })
   const tuning = tunings.find((item) => item.id === saved.selectedId) ?? PRESETS[0];
 
   useEffect(() => {
+    let stored = EMPTY_SAVED;
     try {
-      const stored = parseSavedTunings(localStorage.getItem(STORAGE_KEY));
-      setSaved({ ...stored, selectedId: initialTuningId ?? stored.selectedId });
+      stored = parseSavedTunings(localStorage.getItem(STORAGE_KEY));
     }
     catch { setStorageMessage("Saved tunings could not be read. You can still tune. Saving a change will try to replace the stored data."); }
+    const resolved = resolveTunerLink(window.location.search, stored, initialTuningId);
+    setSaved(resolved.saved);
+    setSong(resolved.song);
+    setLinkMessage(resolved.message);
     setReady(true);
   }, [initialTuningId]);
 
@@ -117,6 +126,19 @@ export default function Tuner({ initialTuningId }: { initialTuningId?: string })
         <p>A precise guitar tuner. Six classic tunings. Your own possibilities.</p>
       </section>
 
+      {linkMessage && <p className="error" role="status">{linkMessage}</p>}
+      {song && <section className="panel song-tuner-context" aria-label="Tune for this song">
+        <p className="eyebrow">TUNE FOR THIS SONG</p>
+        <h2>{song.title} · {artistFor(song).name}</h2>
+        <p>{song.version} · {tuningFor(song).name}</p>
+        <p className="muted">Tune the open strings without a capo.
+          {song.capo === null ? " Capo placement has not been verified for this entry." : song.capo > 0 ? ` Then place the capo at fret ${song.capo}.` : " This arrangement uses no capo."}</p>
+        {(tuning.id !== song.tuningId || mode !== "guitar") && <p className="notice" role="status">
+          You changed the song setup. <button className="text-button" onClick={() => { choose(song.tuningId); setMode("guitar"); }}>Restore {tuningFor(song).name} for this song</button>
+        </p>}
+        <a className="text-button" href={songPath(song)}>Back to song details →</a>
+      </section>}
+
       <div className="workspace">
         <section className="panel tuner-panel" aria-label="Guitar tuner">
           <div className="panel-top">
@@ -170,7 +192,7 @@ export default function Tuner({ initialTuningId }: { initialTuningId?: string })
             </div>
           </div>}
 
-          <button className="primary mic-button" onClick={mic.status === "requesting" || mic.status === "listening" ? mic.stop : mic.start}>
+          <button className="primary mic-button" disabled={!ready} onClick={mic.status === "requesting" || mic.status === "listening" ? mic.stop : mic.start}>
             {mic.status === "requesting" ? "Cancel microphone request" : mic.status === "listening" ? "Stop microphone" : "Start microphone"}
           </button>
           <div aria-live="polite">{mic.error && <p className="error">{mic.error}</p>}</div>
@@ -181,8 +203,10 @@ export default function Tuner({ initialTuningId }: { initialTuningId?: string })
             <p>{mic.muted ? "The microphone is temporarily muted by your device. Close other audio apps and restart the microphone."
               : mic.level < 0.000001 ? "No input signal. Try speaking or plucking nearby. If the meter stays empty, restart the microphone and check Safari’s microphone permission."
               : mic.level < MIN_SIGNAL_RMS ? "Very quiet input. Move the phone closer to the guitar."
-              : frequency ? "Pitch detected." : "Sound received. Pluck one string and let it ring."}</p>
-            <details><summary>Microphone details</summary><p>{mic.inputInfo}</p></details>
+              : frequency ? "Pitch detected." : mic.candidate ? "Pitch heard. Hold the note while it settles." : "Sound received, but no clear pitch yet. Mute the other strings and pluck one string."}</p>
+            <details><summary>Microphone details</summary><p>{mic.inputInfo}</p>
+              <p>Input level: {mic.level > 0 ? `${(20 * Math.log10(mic.level)).toFixed(0)} dBFS` : "silent"}. Detected candidate: {mic.candidate ? `${mic.candidate.toFixed(1)} Hz` : "none"}.</p>
+            </details>
           </div>}
           <p className="privacy">Audio stays on your device. No recording. No account.</p>
         </section>
@@ -190,6 +214,7 @@ export default function Tuner({ initialTuningId }: { initialTuningId?: string })
         <aside className="panel presets-panel" id="tunings" aria-label="Tuning library">
           <p className="eyebrow">MAKE IT YOURS</p>
           <h2>Tuning library</h2>
+          {PRESETS.some(p => p.id === tuning.id) && <FavoriteButton kind="tuning" target={tuning.id} />}
           <p className="muted">Pick your starting point.</p>
           <div className="preset-list">
             {PRESETS.map((item) => <button key={item.id} className={`preset ${tuning.id === item.id ? "active" : ""}`}

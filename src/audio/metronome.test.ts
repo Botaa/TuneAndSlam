@@ -25,8 +25,8 @@ describe("audio-clock beat scheduling", () => {
   it("applies tempo changes to upcoming intervals while preserving bar position", () => {
     const scheduler = new BeatScheduler(0);
     expect(scheduler.schedule(0, 120)[0].index).toBe(0);
-    expect(scheduler.schedule(0.5, 240)[0]).toEqual({ time: 0.55, index: 1 });
-    expect(scheduler.schedule(0.75, 240)[0]).toEqual({ time: 0.8, index: 2 });
+    expect(scheduler.schedule(0.5, 240)[0]).toEqual({ time: 0.55, index: 1, ordinal: 1 });
+    expect(scheduler.schedule(0.75, 240)[0]).toEqual({ time: 0.8, index: 2, ordinal: 2 });
   });
   it("bounds tempo and supports both endpoints", () => {
     expect(clampBpm(NaN)).toBe(120);

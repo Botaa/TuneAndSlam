@@ -1,8 +1,49 @@
-# v0.5 validation
+# v0.9.0 validation
 
-## Verified in this implementation
+## Current milestone: accounts code and unit tests only
 
-- All 32 unit tests pass; TypeScript and the production static export pass.
+- All 57 frontend/domain/worker unit tests pass. New coverage validates session
+  responses, favorite target integrity, API credential/CSRF behavior, error and
+  expiry responses, and service-worker bypass of account requests.
+- No .NET restore/build, database setup, live Google sign-in, typecheck, frontend
+  build or browser verification was run. These are explicitly left to the owner.
+- See [account setup and manual acceptance](accounts.md). The live preview remains
+  an older export until the owner builds and deploys the app.
+
+## Previous milestone: v0.8.0 code and unit tests only
+
+- All 50 unit tests pass, including six tune-for-song tests covering every
+  catalogue link, saved-selection precedence, malformed/unknown links,
+  conflicting tuning queries, explicit route priority, storage-free fallback
+  and capo separation.
+- Per the owner's request, no v0.8.0 build, typecheck, preview or browser/device
+  verification was run. The previously exported preview is not this version.
+- Manual acceptance after building: open Tune my guitar from Everlong and
+  confirm Drop D and song context; reload the link with a custom tuning saved;
+  repeat with blocked storage and offline after cache readiness. Try an invalid
+  song/preset link, and change the tuning or switch to Chromatic then Restore.
+  Confirm the microphone stays off until Start microphone and that Wonderwall
+  tunes open strings in Standard before adding capo 2. Return to song details.
+
+## Earlier milestones: verified before v0.8.0
+
+- All 44 unit tests pass; TypeScript and the production static export pass.
+- v0.7.0 catalogue browser checks passed: multiword/accent-insensitive search,
+  combined tuning/artist filters, no-results and reset states, arrangement-specific
+  Wonderwall details and source links. The update activated v0.7.0. With the
+  preview stopped and port confirmed unavailable, a song reloaded, a previously
+  unvisited artist page opened and search worked offline. List and detail views
+  were checked at a 390px viewport override with no horizontal overflow.
+- v0.6.0 trainer browser checks passed: progression changes, add/remove steps,
+  random mode and chord selection, three-beat switching, start/stop, chord
+  advancement and live tempo changes. The mobile layout has no horizontal
+  overflow. With the preview stopped and its port confirmed unavailable, the
+  trainer reloaded and started offline. Actual phone audio remains a manual check.
+- v0.5.1 browser check: the existing v0.5 installation offered Update & reload
+  and activated v0.5.1. After stopping the preview and confirming the port was
+  unreachable, F major opened and reloaded offline. Playback entered its playing
+  state, completed automatically, replayed and stopped manually. The barre diagram
+  and fingering table were visually checked. This does not verify audible output.
 - Browser check on `/` and `/tuner/`: preset selection, creating a custom tuning,
   persistence after reload, editing, invalid-note rejection, deletion and
   fallback to Standard all passed.
@@ -47,6 +88,38 @@ fallback behavior. A failed cache installation must not claim offline readiness.
 - On a physical Android/iOS device over HTTPS, install, close and reopen offline.
 - Clearing site data or browser cache eviction requires a new online visit.
 
+## Song catalogue acceptance
+
+- Search by title, artist and tuning; combine dropdown filters and clear them.
+- Confirm unmatched combinations show a useful empty state.
+- Open song → artist → song, and follow the tuning information link.
+- Confirm null tempo/key/capo values appear as Unverified, not zero or None.
+- Check each source's supported fields and arrangement description. Source
+  websites require network access; the app does not copy their lyrics or tabs.
+- Confirm unique page titles, canonical URLs, JSON-LD, sitemap and robots export.
+- After Ready offline, stop the preview, reload the catalogue, search, and open
+  a previously unvisited detail or artist page.
+- See [catalogue maintenance](song-catalogue.md) for the data source and scope.
+
+## Chord trainer acceptance
+
+- Open `/chord-trainer/` from Practice or the chord library. The default is
+  G → D → Em → C, 80 BPM and four beats per chord.
+- Edit each progression step; add/remove steps within the one-to-eight limit.
+  Verify repeated chords are allowed and the sequence loops in displayed order.
+- Choose random mode and a chord set. At least one must remain selected; with
+  multiple choices, adjacent chords must differ. The next preview must match
+  the next displayed chord.
+- Check 1/2/3/4/6/8 beats per change and 40–240 BPM. Each change should coincide
+  with the accented click. Tempo changes live; structural settings lock while
+  running. Empty/invalid tempo input restores or clamps on blur.
+- Stop/restart, navigate away and hide the page: release audio and restart at
+  the beginning. A cancelled pending audio start must not later start playing.
+- Reload offline after Ready offline; practice must still start. Settings reset
+  on reload. No microphone access, recording or grading is involved.
+- Unit coverage includes repeat/loop behavior, deterministic random previews,
+  exclusion of adjacent duplicates, all switch intervals and scheduler stalls.
+
 ## Chord library acceptance
 
 - Open `/chords/` and all nine detail pages, including C major, A minor and E minor.
@@ -89,6 +162,12 @@ fallback behavior. A failed cache installation must not claim offline readiness.
 - Stop the microphone or hide the page; the browser microphone indicator must turn off.
 
 ## Physical-device acceptance — still required
+
+Latest feedback: the input meter reaches roughly halfway on an iPhone 12 using
+Safari with an unamplified electric guitar. v0.5.1 therefore targets pitch
+recognition with low-pass preprocessing, longer windows and gap-tolerant
+stabilization. See [the investigation](tuner-investigation.md) for sources,
+limitations and the device retest. The earlier amplitude changes below are history.
 
 An iPhone 12 / Safari test reported no detected plucks without an error.
 The follow-up fix lowers the amplitude gate from 0.008 to 0.001 RMS, tests quiet

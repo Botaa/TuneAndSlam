@@ -137,6 +137,85 @@ input { background: #111215; border: 1px solid #484951; border-radius: 7px; padd
   .needle { transition: none; }
 }
 .metronome-panel { max-width: 660px; margin: 0 auto; }
+.song-filters { display: flex; flex-wrap: wrap; align-items: end; gap: 16px; }
+.song-filters label { display: grid; gap: 8px; font-size: 13px; flex: 1 1 170px; min-width: 0; }
+.song-filters .song-query { flex: 2 1 260px; }
+.song-filters select { width: 100%; padding: 12px; border-radius: 7px; border: 1px solid #484951; background: #111215; color: #fff; font: inherit; }
+.catalog-count, .catalog-note { margin: 24px 0; color: var(--muted); font-size: 13px; line-height: 1.8; }
+.song-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(260px,1fr)); gap: 20px; }
+.song-card { display: flex; flex-direction: column; gap: 14px; }
+.song-card:hover { border-color: var(--red); }
+.song-card .accent { margin-top: auto; font-size: 13px; }
+.song-tags { display: flex; flex-wrap: wrap; gap: 8px; font-size: 12px; }
+.song-tags span { padding: 5px 9px; border-radius: 6px; background: #111215; color: #d6d6df; }
+.song-detail { display: grid; grid-template-columns: minmax(0,1.2fr) minmax(0,1fr); gap: 24px; align-items: start; }
+.song-detail h2 { margin: 10px 0; }
+.song-strings { display: grid; grid-template-columns: repeat(6,1fr); gap: 8px; padding: 0; list-style: none; margin: 24px 0; }
+.song-strings li { background: #111215; border: 1px solid var(--line); border-radius: 8px; padding: 12px 3px; text-align: center; }
+.song-strings span { display: block; color: var(--muted); font-size: 10px; }
+.song-strings strong { display: block; font-size: 21px; margin-top: 6px; }
+.song-action { display: inline-block; color: var(--red); padding: 10px 0; }
+.song-tune-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
+.song-tune-actions .primary { display: inline-block; padding: 13px 20px; border-radius: 9px; }
+.song-tuner-context { margin-bottom: 24px; }
+.song-tuner-context h2 { margin: 8px 0; }
+.song-tuner-context .muted { margin: 12px 0; line-height: 1.7; }
+.account-panel { max-width: 850px; }
+.help-panel { max-width: 850px; }
+.help-panel h2:not(:first-child) { margin-top: 28px; }
+.help-panel p { margin: 14px 0; line-height: 1.8; color: var(--muted); }
+.account-panel .section-line { flex-wrap: wrap; }
+.account-panel .muted { margin: 16px 0; line-height: 1.7; }
+.account-login { display: inline-block; padding: 14px 22px; border-radius: 9px; }
+.favorite-section { margin-top: 28px; }
+.favorite-list { list-style: none; padding: 0; }
+.favorite-list li { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 0; border-bottom: 1px solid var(--line); }
+.favorite-list a { text-decoration: underline; text-underline-offset: 4px; overflow-wrap: anywhere; }
+.favorite-list button { flex-shrink: 0; font-size: 12px; }
+.favorite-control { margin: 12px 0; }
+.favorite-control button { font-size: 13px; }
+@media(max-width:1100px) { .site-header { flex-wrap: wrap; } .site-header nav { flex-wrap: wrap; } .tagline { display:none; } }
+.song-facts { margin: 18px 0 0; }
+.song-facts > div { display: flex; justify-content: space-between; gap: 20px; border-top: 1px solid var(--line); padding: 14px 0; font-size: 13px; }
+.song-facts dt { color: var(--muted); }
+.song-facts dd { margin: 0; text-align: right; }
+.song-evidence p { line-height: 1.8; margin: 14px 0; }
+.song-evidence ul { padding-left: 20px; }
+.song-evidence li { margin: 15px 0; }
+.song-evidence a, .artist-link { text-decoration: underline; text-underline-offset: 4px; }
+.song-evidence a { overflow-wrap: anywhere; }
+.song-related { margin-top: 32px; }
+.song-related > h2 { margin-bottom: 20px; }
+select:focus-visible { outline: 3px solid #ff9994; outline-offset: 4px; }
+@media(max-width: 900px) { .site-header { flex-wrap: wrap; } .tagline { display:none; } }
+@media(max-width: 800px) { .song-detail { grid-template-columns: 1fr; } }
+@media(max-width: 480px) { .song-grid { grid-template-columns: 1fr; } .song-filters label { flex-basis: 100%; } .song-strings { gap: 4px; } .song-strings strong { font-size: 18px; } }
+.trainer-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+.trainer-stage { text-align: center; }
+.trainer-current h2 { font-size: 72px; line-height: 1.1; color: var(--red); margin-top: 18px; }
+.trainer-current p { color: var(--muted); }
+.trainer-stage .chord-diagram { max-width: 210px; }
+.trainer-next { display: flex; justify-content: center; align-items: baseline; gap: 14px; color: var(--muted); }
+.trainer-next strong { font-size: 28px; color: #ededf2; }
+.trainer-next span { font-size: 12px; }
+.trainer-beats { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 22px 0 14px; }
+.trainer-beats .beat-dot { width: 36px; height: 36px; font-size: 13px; }
+.trainer-settings fieldset { border: 0; padding: 0; margin: 24px 0; min-width: 0; }
+.trainer-settings legend { font-weight: 600; margin-bottom: 12px; }
+.trainer-settings .muted { margin: 12px 0; line-height: 1.6; }
+.trainer-settings .segmented { display: flex; }
+.trainer-settings .segmented button[aria-pressed="true"] { background: #ff625b24; border-color: var(--red); }
+.trainer-choices { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.trainer-choices label { display: flex; align-items: center; gap: 10px; padding: 12px; border: 1px solid var(--line); border-radius: 8px; }
+.trainer-choices input { width: 18px; height: 18px; accent-color: var(--red); }
+.trainer-sequence { padding-left: 24px; margin-bottom: 12px; }
+.trainer-sequence li { padding-left: 4px; margin-bottom: 8px; }
+.trainer-sequence li label { display: inline-block; width: calc(100% - 50px); margin-right: 8px; }
+.trainer-sequence li button { padding: 10px; min-width: 38px; }
+.trainer-settings select { width: 100%; min-width: 0; padding: 12px; background: #111215; color: #fff; border: 1px solid #484951; border-radius: 7px; }
+.trainer-timing { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.trainer-timing label { display: grid; gap: 8px; font-size: 13px; }
+@media (max-width: 800px) { .trainer-grid { grid-template-columns: 1fr; } }
 .chord-guide { color: var(--muted); font-size: 13px; line-height: 1.8; }
 .chord-group { margin: 30px 0; }
 .chord-group > h2 { margin-bottom: 18px; }

@@ -1,0 +1,4 @@
+{
+  "song": ["foo-fighters/everlong", "nirvana/come-as-you-are", "soundgarden/outshined", "soundgarden/black-hole-sun", "rage-against-the-machine/killing-in-the-name", "the-rolling-stones/start-me-up", "the-rolling-stones/brown-sugar", "led-zeppelin/moby-dick", "oasis/wonderwall"],
+  "tuning": ["standard", "drop-d", "half-step-down", "d-standard", "drop-c", "open-g"]
+}

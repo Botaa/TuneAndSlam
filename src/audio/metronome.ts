@@ -6,7 +6,7 @@ export function clampBpm(value: number): number {
   return Math.max(MIN_BPM, Math.min(MAX_BPM, Math.round(Number.isFinite(value) ? value : 120)));
 }
 
-export type Beat = { time: number; index: number };
+export type Beat = { time: number; index: number; ordinal: number };
 
 /** Times are AudioContext seconds. JS wakes the scheduler; it never times the sound. */
 export class BeatScheduler {
@@ -23,13 +23,13 @@ export class BeatScheduler {
     if (this.nextTime < now) {
       const skipped = Math.ceil((now - this.nextTime) / interval);
       this.nextTime += skipped * interval;
-      this.index = (this.index + skipped) % 4;
+      this.index += skipped;
     }
     const beats: Beat[] = [];
     while (this.nextTime < now + LOOKAHEAD) {
-      beats.push({ time: this.nextTime, index: this.index });
+      beats.push({ time: this.nextTime, index: this.index % 4, ordinal: this.index });
       this.nextTime += interval;
-      this.index = (this.index + 1) % 4;
+      this.index++;
     }
     return beats;
   }

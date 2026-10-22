@@ -12,6 +12,7 @@ export function useMicrophone() {
   const [level, setLevel] = useState(0);
   const [muted, setMuted] = useState(false);
   const [inputInfo, setInputInfo] = useState("");
+  const [candidate, setCandidate] = useState<number | null>(null);
   const generation = useRef(0);
   const resources = useRef<{ stream?: MediaStream; context?: AudioContext; timer?: ReturnType<typeof setTimeout> }>({});
 
@@ -33,6 +34,7 @@ export function useMicrophone() {
     release();
     setStatus("off");
     setFrequency(null);
+    setCandidate(null);
     setLevel(0);
     setMuted(false);
   }, [release]);
@@ -46,6 +48,7 @@ export function useMicrophone() {
   const start = async () => {
     release();
     setFrequency(null);
+    setCandidate(null);
     setLevel(0);
     setMuted(false);
     setInputInfo("");
@@ -73,13 +76,13 @@ export function useMicrophone() {
       const settings = track.getSettings();
       setInputInfo(`${track.label || "Default microphone"} · Noise suppression: ${
         settings.noiseSuppression === undefined ? "not reported by browser" : settings.noiseSuppression ? "on" : "off"
-      }`);
+      } · Echo cancellation: ${String(settings.echoCancellation ?? "not reported")} · Automatic gain: ${String(settings.autoGainControl ?? "not reported")} · ${context.sampleRate} Hz`);
       setMuted(track.muted);
-      track.onmute = () => { setMuted(true); setFrequency(null); setLevel(0); };
+      track.onmute = () => { setMuted(true); setFrequency(null); setCandidate(null); setLevel(0); };
       track.onunmute = () => setMuted(false);
       track.onended = () => { stop(); setError("The microphone disconnected. Press Start microphone to reconnect."); };
       const analyser = context.createAnalyser();
-      analyser.fftSize = 4096;
+      analyser.fftSize = context.sampleRate > 48000 ? 16384 : 8192;
       context.createMediaStreamSource(stream).connect(analyser);
       // Keep a complete rendering graph without playing microphone audio.
       const silentOutput = context.createGain();
@@ -103,7 +106,9 @@ export function useMicrophone() {
         if (request !== generation.current) return;
         analyser.getFloatTimeDomainData(samples);
         setLevel(track.muted ? 0 : signalRms(samples));
-        setFrequency(smoother.push(track.muted ? null : detectPitch(samples, context.sampleRate)));
+        const pitch = track.muted ? null : detectPitch(samples, context.sampleRate);
+        setCandidate(pitch);
+        setFrequency(smoother.push(pitch));
         resources.current.timer = setTimeout(tick, 65);
       };
       tick();
@@ -112,6 +117,7 @@ export function useMicrophone() {
       release();
       setLevel(0);
       setFrequency(null);
+      setCandidate(null);
       const name = cause instanceof DOMException ? cause.name : "";
       setError(name === "NotAllowedError" ? "Microphone permission was denied. Allow it in your browser’s site settings and try again."
         : name === "NotFoundError" ? "No microphone found. Connect one and try again."
@@ -120,5 +126,5 @@ export function useMicrophone() {
     }
   };
 
-  return { status, error, frequency, level, muted, inputInfo, start, stop };
+  return { status, error, frequency, level, muted, inputInfo, candidate, start, stop };
 }

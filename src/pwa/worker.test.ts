@@ -48,7 +48,7 @@ describe("production offline worker", () => {
   it("never handles account/API requests, even for offline navigation", async () => {
     const h = harness();
     await h.lifecycle("install");
-    for (const path of ["/api/auth/session", "/api/me/favorites", "/api/auth/google", "/api/auth/google-callback?code=secret", "/api"]) {
+    for (const path of ["/api/auth/session", "/api/me/favorites", "/api/auth/google", "/api/auth/google-callback?code=secret", "/api/tabs?song=foo-fighters%2Feverlong", "/api/moderation/tabs", "/api"]) {
       expect(h.request(path)).toBeUndefined();
       expect(h.request(path, "cors")).toBeUndefined();
     }

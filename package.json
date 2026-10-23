@@ -1,15 +1,23 @@
 {
   "name": "tune-and-slam",
-  "version": "1.0.0-rc.1",
+  "version": "2.0.0",
   "private": true,
   "scripts": {
     "dev": "next dev --hostname 0.0.0.0",
     "build": "next build && node scripts/build-pwa.mjs",
     "preview": "node scripts/preview.mjs",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "local:setup": "pwsh -NoProfile -File scripts/setup-local.ps1",
+    "local:start": "pwsh -NoProfile -File scripts/local.ps1",
+    "local:stop": "pwsh -NoProfile -File scripts/local.ps1 -Action stop",
+    "postinstall": "node scripts/prepare-alphatab.mjs",
+    "predev": "node scripts/prepare-alphatab.mjs",
+    "prebuild": "node scripts/prepare-alphatab.mjs",
+    "prelocal:start": "node scripts/prepare-alphatab.mjs"
   },
   "dependencies": {
+    "@coderline/alphatab": "1.8.4",
     "next": "16.4.2",
     "react": "^19.2.0",
     "react-dom": "^19.2.0"

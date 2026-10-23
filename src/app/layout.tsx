@@ -17,11 +17,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <a className="skip-link" href="#main">Skip to content</a>
     <header className="site-header">
       <a className="brand" href="/" aria-label="TuneAndSlam home"><span className="brand-icon">T/S</span> Tune<span>&</span>Slam</a>
-      <nav aria-label="Main navigation"><a href="/tuner/">Tuner</a><a href="/metronome/">Metronome</a><a href="/tunings/">Tunings</a><a href="/chords/">Chords</a><a href="/chord-trainer/">Practice</a><a href="/songs/">Songs</a><a href="/account/">Account</a></nav>
+      <nav aria-label="Main navigation"><a href="/tuner/">Tuner</a><a href="/metronome/">Metronome</a><a href="/tunings/">Tunings</a><a href="/chords/">Chords</a><a href="/chord-trainer/">Practice</a><a href="/chord-listening/">Listen</a><a href="/songs/">Songs</a><a href="/account/">Account</a></nav>
       <span className="tagline">Tune. Learn. Play.</span>
     </header>
     <AccountProvider>{children}</AccountProvider>
     <PwaStatus />
-    <footer className="shell footer"><span>Tune<span className="accent">&</span>Slam</span><a href="/help/">Help & troubleshooting</a><span>v1.0.0-rc.1 · Tune. Learn. Play.</span></footer>
+    <footer className="shell footer"><span>Tune<span className="accent">&</span>Slam</span><a href="/help/">Help & troubleshooting</a><span>v2.0.0 · Tune. Learn. Play.</span></footer>
   </body></html>;
 }

@@ -3,6 +3,7 @@ import { artistFor, findSong, SONGS, songPath, tuningFor } from "@/lib/songs";
 import SongCard from "@/components/song-card";
 import { tuneForSongHref } from "@/lib/tuner-link";
 import FavoriteButton from "@/components/favorite-button";
+import SongTabs from "@/components/song-tabs";
 type Props = { params: Promise<{ artist: string; slug: string }> };
 export const dynamicParams = false;
 export function generateStaticParams() { return SONGS.map(s => ({artist:s.artistSlug,slug:s.slug})); }
@@ -25,6 +26,7 @@ export default async function SongPage({params}:Props) {
         <FavoriteButton kind="song" target={`${song.artistSlug}/${song.slug}`} /></div>
       <dl className="song-facts"><div><dt>Tempo</dt><dd>{song.bpm===null?"Unverified":`${song.bpm} BPM (source arrangement)`}</dd></div><div><dt>Key</dt><dd>{song.key??"Unverified"}</dd></div><div><dt>Capo</dt><dd>{song.capo===null?"Unverified":song.capo===0?"None":`Fret ${song.capo}`}</dd></div><div><dt>Difficulty</dt><dd>{song.difficulty??"Not rated"}</dd></div></dl>
     </section><section className="panel song-evidence"><p className="eyebrow">BEFORE YOU PLAY</p><h2>About this entry</h2><p>{song.note}</p><p className="muted">Verification: tuning checked against the linked source. Missing fields are not confirmed. Last source review: {song.checkedAt}.</p><h3>Sources</h3><ul>{song.sources.map(source=><li key={source.url}><a href={source.url} target="_blank" rel="noopener noreferrer">{source.title} ↗</a><p className="muted">Supports: {source.fields.join(", ")}</p></li>)}</ul><p className="muted">Source links need internet access. No lyrics, tabs or recordings are included in this entry.</p></section></div>
+    <SongTabs song={`${artist}/${slug}`} tuning={tuning.id} capo={song.capo ?? 0} />
     {related.length>0&&<section className="song-related"><h2>More from {performer.name}</h2><div className="song-grid">{related.map(s=><SongCard key={s.slug} song={s}/>)}</div></section>}
   </main>;
 }

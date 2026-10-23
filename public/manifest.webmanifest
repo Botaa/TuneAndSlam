@@ -2,7 +2,7 @@
   "id": "/",
   "name": "TuneAndSlam",
   "short_name": "Tune&Slam",
-  "description": "Tune. Learn. Play. Guitar tuner, tunings and metronome, online or offline.",
+  "description": "Tune. Learn. Play. Guitar tuner, chord practice, tunings and metronome, online or offline.",
   "lang": "en",
   "start_url": "/",
   "scope": "/",

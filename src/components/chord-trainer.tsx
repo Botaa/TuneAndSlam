@@ -70,7 +70,7 @@ export default function ChordTrainer() {
           onChange={e => { setTempoInput(e.target.value); const v = Number(e.target.value); if (Number.isInteger(v) && v >= 40 && v <= 240) setBpm(v); }} onBlur={commitTempo} onKeyDown={e => { if (e.key === "Enter") commitTempo(); }} /></label>
           <label>Beats per chord<select disabled={running} value={beats} onChange={e => setBeats(Number(e.target.value))}>{[1, 2, 3, 4, 6, 8].map(n => <option key={n} value={n}>{n} {n === 1 ? "beat" : "beats"}</option>)}</select></label></div>
         <p className="muted">The higher click marks each chord change. Leaving or hiding this page stops practice. Start again from the first chord.</p>
-        <a className="text-button" href="/chords/">Explore chord fingerings →</a>
+        <a className="text-button" href="/chords/">Explore chord fingerings →</a><br /><a className="text-button" href="/chord-listening/">Try microphone chord feedback →</a>
       </section>
     </div>
   </main>;

@@ -12,12 +12,13 @@ using Microsoft.EntityFrameworkCore;
 using TuneAndSlam.Api;
 
 var builder = WebApplication.CreateBuilder(args);
-builder.WebHost.ConfigureKestrel(options => options.Limits.MaxRequestBodySize = 16 * 1024);
+builder.WebHost.ConfigureKestrel(options => options.Limits.MaxRequestBodySize = 64 * 1024);
 string Required(string name) => builder.Configuration[name] is { Length: > 0 } value
     ? value : throw new InvalidOperationException($"Missing configuration: {name}");
 var connection = Required("ConnectionStrings:Accounts");
-var clientId = Required("Authentication:Google:ClientId");
-var clientSecret = Required("Authentication:Google:ClientSecret");
+var clientId = builder.Environment.IsDevelopment() ? builder.Configuration["Authentication:Google:ClientId"] ?? "" : Required("Authentication:Google:ClientId");
+var clientSecret = builder.Environment.IsDevelopment() ? builder.Configuration["Authentication:Google:ClientSecret"] ?? "" : Required("Authentication:Google:ClientSecret");
+var googleConfigured = !string.IsNullOrWhiteSpace(clientId) && !string.IsNullOrWhiteSpace(clientSecret);
 var keysPath = Required("DataProtection:KeysPath");
 // Serve /api/* behind the SAME HTTPS origin as the static app. No CORS needed.
 builder.Services.AddDbContext<AccountsDb>(options => options.UseNpgsql(connection));
@@ -50,8 +51,8 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
         };
     })
     .AddGoogle(options => {
-        options.ClientId = clientId;
-        options.ClientSecret = clientSecret;
+        options.ClientId = googleConfigured ? clientId : "not-configured";
+        options.ClientSecret = googleConfigured ? clientSecret : "not-configured";
         options.CallbackPath = "/api/auth/google-callback";
         options.SaveTokens = false;
         options.UsePkce = true;
@@ -90,6 +91,9 @@ builder.Services.AddRateLimiter(options => {
     options.AddFixedWindowLimiter("login", options => {
         options.PermitLimit = 20; options.Window = TimeSpan.FromMinutes(1); options.QueueLimit = 0;
     });
+    options.AddPolicy("contribution", context => RateLimitPartition.GetFixedWindowLimiter(
+        context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+        _ => new FixedWindowRateLimiterOptions { PermitLimit = 10, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 }));
 });
 builder.Services.AddProblemDetails();
 var catalogue = JsonSerializer.Deserialize<Dictionary<string, string[]>>(
@@ -131,7 +135,9 @@ app.MapGet("/api/auth/session", async (HttpContext context, IAntiforgery csrf, A
     });
 });
 // A fixed return URL prevents open redirects. OAuth state/correlation is handled by middleware.
-app.MapGet("/api/auth/google", () => Results.Challenge(
+app.MapGet("/api/auth/google", IResult () => !googleConfigured
+    ? Results.Problem("Configure Google OAuth credentials in .local/settings.json and restart the local stack.", statusCode: 503)
+    : Results.Challenge(
     new AuthenticationProperties { RedirectUri = "/account/" }, [GoogleDefaults.AuthenticationScheme]))
     .RequireRateLimiting("login");
 app.MapPost("/api/auth/logout", async (HttpContext context) => {
@@ -164,5 +170,6 @@ me.MapDelete("/favorites", async Task<IResult> ([FromBody] FavoriteRequest reque
         .ExecuteDeleteAsync(context.RequestAborted);
     return Results.NoContent();
 });
+app.MapTabs(catalogue);
 app.Run();
 public sealed record FavoriteRequest(string? Kind, string? Target);

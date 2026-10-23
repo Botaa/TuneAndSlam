@@ -107,3 +107,7 @@ Implementation references:
 - [Microsoft: external authentication without Identity](https://learn.microsoft.com/en-us/aspnet/core/security/authentication/social/social-without-identity?view=aspnetcore-10.0)
 - [Microsoft: Google login configuration](https://learn.microsoft.com/en-us/aspnet/core/security/authentication/social/google-logins?view=aspnetcore-10.0)
 - [Microsoft: CSRF protection](https://learn.microsoft.com/en-us/aspnet/core/security/anti-request-forgery?view=aspnetcore-10.0)
+
+Community tabs extend this API in v1.1; see [tab setup](community-tabs.md).
+The session endpoint returns user, CSRF token and favorites together in a single
+authenticated snapshot; the client cancels obsolete refreshes.

@@ -8,6 +8,8 @@ async function walk(directory, prefix = "") {
   const files = [];
   for (const entry of await readdir(directory, { withFileTypes: true })) {
     const relative = prefix + entry.name;
+    // Optional notation/soundfont assets must not delay offline core tools.
+    if (relative === 'vendor/alphatab') continue;
     if (entry.isDirectory()) files.push(...await walk(join(directory, entry.name), relative + "/"));
     else if (/\.(html|js|css|json|txt|png|svg|ico|woff2|webmanifest)$/.test(entry.name) && entry.name !== "sw.js") files.push(relative);
   }

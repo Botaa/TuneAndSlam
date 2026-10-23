@@ -2,7 +2,7 @@
 
 > Tune. Learn. Play.
 
-## Implementation status — v0.9.0
+## Implementation status — v2.0.0
 
 The application is implemented with Next.js, React, TypeScript and Tailwind:
 chromatic/guitar modes, all six Phase 2 presets, automatic or manual string
@@ -89,6 +89,44 @@ Cloud custom tunings and public profiles remain later work. For this milestone,
 only code and frontend unit tests were completed; no backend build, migrations,
 live OAuth or browser verification was run, as requested.
 
+Phase 10 adds release foundations: error recovery and 404/help pages, a single
+account/favorites snapshot with canceled obsolete requests, and a unit-test CI
+workflow with optional manual release builds. Public/device acceptance remains
+an operator task; the code does not establish a verified stable public release.
+
+Phase 11 adds community plain-text tabs on song pages: authoring with preview,
+tuning/capo, owner-only revisions and visible version history. New revisions wait
+for moderator approval. Signed-in readers can report approved tabs; configured
+moderators can inspect, approve/reject, take down content and suspend contributors,
+with an audit trail. Apply the additive tab schema and configure moderator IDs
+before use. Community data requires the live API and is not cached offline.
+See [community tab setup and acceptance](docs/community-tabs.md). Interactive
+playback/import is covered by 1.2. Only code and unit tests were
+completed for this milestone; no build, migration or deployment was performed.
+Phase 12 adds alphaTab-powered notation and playback at `/tab-player/` and on
+interactive community revisions: play/pause/stop, speed control, note seeking,
+bar loops, local Guitar Pro/MusicXML imports and moderator previews. Existing
+ASCII tabs stay readable; timed notes are an explicit editor format. See
+[interactive tabs](docs/interactive-tabs.md) for syntax, local-only imports,
+licenses and acceptance checks. Code and 92 unit tests are complete; production
+build and real-device playback checks remain with the owner.
+
+Phase 13 adds one mutable 1–5 star rating per reader and arrangement, aggregate
+scores, bounded comments, author removal, comment reporting and an audited
+moderation queue. Authors cannot rate their own tabs. Community writes require
+authentication, CSRF, a visible approved tab and the existing contribution rate
+limit; suspended accounts cannot contribute. See [ratings and comments](docs/community-ratings.md)
+for schema and acceptance steps. Code and 94 unit tests are complete; no build,
+schema application, backend restart, browser check or deployment was performed.
+
+Phase 14 adds `/chord-listening/`, a private on-device chord practice tool for the
+nine bundled standard-tuning shapes. A deterministic chroma/Goertzel classifier
+requires three stable windows and rejects weak, noisy, incomplete or ambiguous
+input. Correct/attempt counts, accuracy, streaks and skips remain session-only;
+the target diagram can be hidden for memory practice. See [advanced learning and
+recognition](docs/advanced-learning.md) for limits and device acceptance. Code and
+99 unit tests are complete; no build, typecheck or browser/device check ran.
+
 Following phone feedback, the tuner amplitude gate is now 0.00002 RMS (about
 −94 dBFS), with an input meter that displays this quieter range.
 The v0.5.1 follow-up also filters high-frequency interference before YIN, uses
@@ -98,6 +136,12 @@ stale pitch; two missing frames clear it. The YIN difference threshold is now 0.
 Faint/noisy synthetic tests do not establish real-phone accuracy or solve all
 poor signal-to-noise ratios. Microphone details show raw level and candidate Hz
 to distinguish capture problems from pitch rejection.
+
+### Run the full app locally
+
+For accounts and community tabs, use `npm run local:start` and open
+`https://localhost:8443`. First-time setup: `npm run local:setup`.
+See [local development](docs/local-development.md) for Docker, Google login and stopping.
 
 ### Run locally
 
@@ -123,7 +167,7 @@ does not register a service worker. Keep the preview on its separate port to
 avoid a production cache masking development changes.
 
 The production build exports static files to `out/`, suitable for static HTTPS
-hosting including Cloudflare. The app has no backend dependency, external font,
+hosting including Cloudflare. The anonymous guitar tools have no backend dependency, external font,
 analytics or audio upload. `/` and `/tuner/` both open the tuner; `/metronome/`
 opens the metronome. `/tunings/` lists presets, with direct links such as
 `/tunings/standard/`, `/tunings/drop-d/` and `/tunings/drop-c/`.
@@ -828,13 +872,11 @@ Features:
 - visual countdown
 - integrate with metronome engine
 
-Later:
+Later work beyond v2.0:
 
 - difficulty levels
-- practice sessions
-- streaks
-- session statistics
-- microphone-based chord recognition
+- durable practice history across sessions
+- expanded chord vocabulary and alternate-voicing recognition
 
 ---
 
@@ -1670,8 +1712,8 @@ After the core roadmap is successful, consider:
 - fretboard trainer
 - interval trainer
 - ear training
-- microphone-based chord recognition
-- practice statistics
+- expanded chord and alternate-voicing recognition
+- durable practice statistics
 - backing tracks
 - setlists
 - playlists
@@ -1778,4 +1820,3 @@ Make the tuner excellent first.
 Ship early.
 Build the platform around real usage.
 ```
-

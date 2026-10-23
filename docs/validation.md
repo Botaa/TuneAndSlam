@@ -1,6 +1,37 @@
-# v0.9.0 validation
+# v2.0.0 validation
 
-## Current milestone: accounts code and unit tests only
+## Current milestone: advanced learning and chord recognition
+
+99 unit tests pass in 13 files. New tests recognize all nine bundled chords from
+decaying synthetic guitar-like strums, reject silence/noise/invalid input, require
+stable windows and verify session accuracy/streak/skip accounting. No production
+build, typecheck or browser/device microphone test ran. See [advanced learning](advanced-learning.md).
+
+## Previous milestone: ratings, comments and community moderation
+
+94 unit tests pass in 12 files. New coverage validates rating/comment boundaries,
+fixed same-origin request routes and malformed community response rejection. No
+production/API build, schema application, backend restart or browser/device check
+ran. See [ratings and comments](community-ratings.md).
+
+## Previous milestone: interactive tabs
+
+92 unit tests pass in 12 files, including alphaTab parser tests across six tunings,
+capo, notation validation, bar-loop boundaries, MusicXML parsing and file limits. No production
+build or browser/device playback check ran. See [interactive tabs](interactive-tabs.md).
+
+## Previous milestone: community tabs code and unit tests only
+
+- All 81 tests across 11 files pass, including 20 tab tests for validation,
+  request boundaries, CSRF, conflicts, cancellation and malformed responses.
+- No frontend/API build, typecheck, schema application, browser/device checks or
+  deployment ran. Backend authorization, concurrency and PostgreSQL integration
+  still require the owner's acceptance checks in [community tabs](community-tabs.md).
+- The preceding 1.0 code added error recovery/help and account snapshot hardening;
+  its frontend unit suite passed 61 tests. Public stable-release acceptance was
+  not performed.
+
+## Previous milestone: v0.9 accounts code and unit tests only
 
 - All 57 frontend/domain/worker unit tests pass. New coverage validates session
   responses, favorite target integrity, API credential/CSRF behavior, error and

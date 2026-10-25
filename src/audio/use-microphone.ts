@@ -45,7 +45,7 @@ export function useMicrophone() {
     return () => { document.removeEventListener("visibilitychange", onHidden); release(); };
   }, [release, stop]);
 
-  const start = async () => {
+  const start = useCallback(async () => {
     release();
     setFrequency(null);
     setCandidate(null);
@@ -61,16 +61,17 @@ export function useMicrophone() {
     const request = generation.current;
     setStatus("requesting");
     try {
-      // Resume within the user gesture, including on mobile browsers.
-      const context = new AudioContext();
-      resources.current.context = context;
-      await context.resume();
-      if (request !== generation.current) return;
       const stream = await navigator.mediaDevices.getUserMedia({
         audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
       });
       if (request !== generation.current) { stream.getTracks().forEach((track) => track.stop()); return; }
       resources.current.stream = stream;
+      // Starting capture first lets Safari activate its audio session after the
+      // permission prompt, while a later button press remains a fallback.
+      const context = new AudioContext();
+      resources.current.context = context;
+      await context.resume();
+      if (request !== generation.current) return;
       const track = stream.getAudioTracks()[0];
       if (!track || track.readyState !== "live") throw new Error("No live audio track");
       const settings = track.getSettings();
@@ -124,7 +125,7 @@ export function useMicrophone() {
         : "The microphone could not start. Close other apps using it, check your device settings and try again.");
       setStatus("error");
     }
-  };
+  }, [release, stop]);
 
   return { status, error, frequency, level, muted, inputInfo, candidate, start, stop };
 }

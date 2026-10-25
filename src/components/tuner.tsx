@@ -8,7 +8,6 @@ import { EMPTY_SAVED, MAX_CUSTOM_TUNINGS, parseSavedTunings, SavedTunings, saveT
 import { normalizeNote, PRESETS, Tuning, validateTuning } from "@/lib/tunings";
 import { artistFor, Song, songPath, tuningFor } from "@/lib/songs";
 import { resolveTunerLink } from "@/lib/tuner-link";
-import FavoriteButton from "./favorite-button";
 
 export default function Tuner({ initialTuningId }: { initialTuningId?: string }) {
   const [saved, setSaved] = useState<SavedTunings>({ ...EMPTY_SAVED, selectedId: initialTuningId ?? EMPTY_SAVED.selectedId });
@@ -41,6 +40,10 @@ export default function Tuner({ initialTuningId }: { initialTuningId?: string })
     setLinkMessage(resolved.message);
     setReady(true);
   }, [initialTuningId]);
+
+  useEffect(() => {
+    if (ready) void mic.start();
+  }, [ready, mic.start]);
 
   useEffect(() => { if (draft) editorName.current?.focus(); }, [draft?.id]); // Focus only when opening an editor.
 
@@ -214,7 +217,6 @@ export default function Tuner({ initialTuningId }: { initialTuningId?: string })
         <aside className="panel presets-panel" id="tunings" aria-label="Tuning library">
           <p className="eyebrow">MAKE IT YOURS</p>
           <h2>Tuning library</h2>
-          {PRESETS.some(p => p.id === tuning.id) && <FavoriteButton kind="tuning" target={tuning.id} />}
           <p className="muted">Pick your starting point.</p>
           <div className="preset-list">
             {PRESETS.map((item) => <button key={item.id} className={`preset ${tuning.id === item.id ? "active" : ""}`}

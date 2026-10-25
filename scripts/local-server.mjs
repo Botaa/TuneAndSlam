@@ -8,9 +8,13 @@ const ca = readFileSync('.local/localhost.pem');
 let next;
 const stopToken = randomBytes(32).toString('hex');
 function destination(url) { return url === '/api' || url.startsWith('/api/') || url.startsWith('/api?'); }
+function allowedHost(host) {
+  const hostname = String(host ?? '').toLowerCase().split(':')[0];
+  return host === 'localhost:8443' || hostname.endsWith('.trycloudflare.com');
+}
 const tls = { pfx: readFileSync('.local/localhost.pfx'), passphrase: settings.CertificatePassword };
 const server = createServer(tls, (req, res) => {
-  if (req.headers.host !== 'localhost:8443') { res.writeHead(421).end('Use https://localhost:8443'); return; }
+  if (!allowedHost(req.headers.host)) { res.writeHead(421).end('Use https://localhost:8443 or the active Cloudflare tunnel'); return; }
   if (req.url === '/__local/stop') {
     const supplied = Buffer.from(String(req.headers['x-local-stop'] ?? ''));
     const expected = Buffer.from(stopToken);
@@ -18,7 +22,7 @@ const server = createServer(tls, (req, res) => {
     res.writeHead(204).end(); setTimeout(stop, 100); return;
   }
   const api = destination(req.url ?? '/');
-  const headers = { ...req.headers, host: 'localhost:8443' };
+  const headers = { ...req.headers, host: api ? req.headers.host : 'localhost:3000' };
   for (const name of Object.keys(headers)) if (name.startsWith('x-forwarded-') || name === 'forwarded') delete headers[name];
   const upstream = (api ? httpsRequest : httpRequest)({ hostname: '127.0.0.1', port: api ? 7043 : 3000, path: req.url, method: req.method, headers,
     ...(api ? { ca, servername: 'localhost' } : {}) }, incoming => { res.writeHead(incoming.statusCode ?? 502, incoming.headers); incoming.pipe(res); });
@@ -27,8 +31,8 @@ const server = createServer(tls, (req, res) => {
   req.pipe(upstream);
 });
 server.on('upgrade', (req, socket, head) => {
-  if (req.headers.host !== 'localhost:8443' || destination(req.url ?? '/')) { socket.destroy(); return; }
-  const upstream = httpRequest({ hostname: '127.0.0.1', port: 3000, path: req.url, headers: req.headers });
+  if (!allowedHost(req.headers.host) || destination(req.url ?? '/')) { socket.destroy(); return; }
+  const upstream = httpRequest({ hostname: '127.0.0.1', port: 3000, path: req.url, headers: { ...req.headers, host: 'localhost:3000' } });
   upstream.on('upgrade', (response, remote, remoteHead) => {
     socket.write(`HTTP/1.1 ${response.statusCode} ${response.statusMessage}\r\n` + Object.entries(response.headers).map(([key, value]) => `${key}: ${value}\r\n`).join('') + '\r\n');
     if (remoteHead.length) socket.write(remoteHead);

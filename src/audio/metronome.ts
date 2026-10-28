@@ -13,7 +13,7 @@ export class BeatScheduler {
   private nextTime: number;
   private index = 0;
 
-  constructor(now: number) {
+  constructor(now: number, private readonly beatsPerBar = 4) {
     this.nextTime = now + 0.05;
   }
 
@@ -27,7 +27,7 @@ export class BeatScheduler {
     }
     const beats: Beat[] = [];
     while (this.nextTime < now + LOOKAHEAD) {
-      beats.push({ time: this.nextTime, index: this.index % 4, ordinal: this.index });
+      beats.push({ time: this.nextTime, index: this.index % this.beatsPerBar, ordinal: this.index });
       this.nextTime += interval;
       this.index++;
     }

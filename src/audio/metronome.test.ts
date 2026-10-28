@@ -2,6 +2,17 @@ import { describe, expect, it } from "vitest";
 import { BeatScheduler, clampBpm, TapTempo } from "./metronome";
 
 describe("audio-clock beat scheduling", () => {
+  it.each([1, 2, 3, 4, 5, 6, 7, 8])("repeats bars of %i quarter notes with unchanged beat timing", (beatsPerBar) => {
+    const scheduler = new BeatScheduler(0, beatsPerBar);
+    const beats = [];
+    for (let tick = 0; tick < 340; tick++) beats.push(...scheduler.schedule(tick * 0.025, 120));
+    expect(beats.length).toBeGreaterThanOrEqual(beatsPerBar * 2);
+    beats.forEach((beat, ordinal) => {
+      expect(beat.index).toBe(ordinal % beatsPerBar);
+      expect(beat.ordinal).toBe(ordinal);
+      expect(beat.time).toBeCloseTo(0.05 + ordinal * 0.5, 8);
+    });
+  });
   it("schedules four quarter notes per bar without duplicate beats", () => {
     const scheduler = new BeatScheduler(0);
     const beats = [];

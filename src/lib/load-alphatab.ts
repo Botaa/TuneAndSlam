@@ -1,5 +1,9 @@
 import type * as AlphaTab from '@coderline/alphatab';
 export const ALPHATAB_ROOT = '/vendor/alphatab/1.8.4/';
+// Blob workers cannot resolve root-relative importScripts URLs.
+export function alphaTabScriptUrl(pageUrl: string): string {
+  return new URL(`${ALPHATAB_ROOT}alphaTab.min.js`, pageUrl).href;
+}
 let loading: Promise<typeof AlphaTab> | undefined;
 export function loadAlphaTab(): Promise<typeof AlphaTab> {
   if (loading) return loading;

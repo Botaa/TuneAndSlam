@@ -47,21 +47,56 @@ export function detectPitch(samples: Float32Array, sampleRate: number): number |
 
 export class PitchSmoother {
   private values: number[] = [];
-  private misses = 0;
-  push(value: number | null): number | null {
-    // A missing frame does not erase a candidate, but never displays a stale pitch.
-    if (value === null) {
-      if (++this.misses >= 2) this.values = [];
-      return null;
+  private output: number | null = null;
+  private lastAccepted = -Infinity;
+  private candidate: number | null = null;
+  private candidateFrames = 0;
+  tracking = false;
+
+  reset() {
+    this.values = [];
+    this.output = null;
+    this.lastAccepted = -Infinity;
+    this.candidate = null;
+    this.candidateFrames = 0;
+    this.tracking = false;
+  }
+
+  push(value: number | null, now = performance.now()): number | null {
+    // Bridge brief dropouts, but release a decayed note after 220 ms.
+    if (now - this.lastAccepted > 220 && this.output !== null) this.reset();
+    this.tracking = false;
+    if (value === null || !Number.isFinite(value) || value <= 0) {
+      this.candidate = null;
+      this.candidateFrames = 0;
+      if (this.output === null) this.values = [];
+      return this.output;
     }
-    this.misses = 0;
-    const previous = this.values.at(-1);
-    if (previous && Math.abs(1200 * Math.log2(value / previous)) > 70) this.values = [];
-    this.values.push(value);
-    if (this.values.length > 5) this.values.shift();
-    if (this.values.length < 2) return null;
+    const distance = this.output === null ? 0 : Math.abs(1200 * Math.log2(value / this.output));
+    if (distance > 70) {
+      // A weakening fundamental can briefly jump to a harmonic. Require a
+      // consistent new pitch before changing strings, rather than flickering.
+      if (this.candidate !== null && Math.abs(1200 * Math.log2(value / this.candidate)) < 35) this.candidateFrames++;
+      else this.candidateFrames = 1;
+      this.candidate = value;
+      if (this.candidateFrames < 3) return this.output;
+      this.values = [];
+      this.output = null;
+    }
+    this.candidate = null;
+    this.candidateFrames = 0;
+    this.values.push(Math.log2(value));
+    if (this.values.length > 3) this.values.shift();
+    if (this.values.length < 2) return this.output;
     const sorted = [...this.values].sort((a, b) => a - b);
     const middle = Math.floor(sorted.length / 2);
-    return sorted.length % 2 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
+    const median = sorted.length % 2 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
+    // Smooth in cents, not Hz, so low and high strings move equally smoothly.
+    const elapsed = Math.max(1, now - this.lastAccepted);
+    const weight = 1 - Math.exp(-elapsed / (distance > 15 ? 90 : 160));
+    this.output = 2 ** (this.output === null ? median : Math.log2(this.output) + weight * (median - Math.log2(this.output)));
+    this.lastAccepted = now;
+    this.tracking = true;
+    return this.output;
   }
 }

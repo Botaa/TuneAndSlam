@@ -62,14 +62,14 @@ export function useMetronome(bpm: number, accentEvery = 4) {
           setError("Audio was interrupted. Press Start to resume.");
         }
       };
-      const scheduler = new BeatScheduler(context.currentTime);
+      const scheduler = new BeatScheduler(context.currentTime, accentEvery);
       const pending: Beat[] = [];
       const schedule = () => {
         if (request !== generation.current) return;
         for (const event of scheduler.schedule(context.currentTime, tempo.current)) {
           const oscillator = context.createOscillator();
           const gain = context.createGain();
-          const accented = event.ordinal % accentEvery === 0;
+          const accented = event.index === 0;
           oscillator.frequency.value = accented ? 1200 : 800;
           gain.gain.setValueAtTime(0, event.time);
           gain.gain.linearRampToValueAtTime(accented ? 0.3 : 0.2, event.time + 0.002);

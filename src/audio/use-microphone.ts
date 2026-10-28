@@ -9,6 +9,7 @@ export function useMicrophone() {
   const [status, setStatus] = useState<Status>("off");
   const [error, setError] = useState("");
   const [frequency, setFrequency] = useState<number | null>(null);
+  const [tracking, setTracking] = useState(false);
   const [level, setLevel] = useState(0);
   const [muted, setMuted] = useState(false);
   const [inputInfo, setInputInfo] = useState("");
@@ -34,6 +35,7 @@ export function useMicrophone() {
     release();
     setStatus("off");
     setFrequency(null);
+    setTracking(false);
     setCandidate(null);
     setLevel(0);
     setMuted(false);
@@ -48,6 +50,7 @@ export function useMicrophone() {
   const start = useCallback(async () => {
     release();
     setFrequency(null);
+    setTracking(false);
     setCandidate(null);
     setLevel(0);
     setMuted(false);
@@ -79,7 +82,7 @@ export function useMicrophone() {
         settings.noiseSuppression === undefined ? "not reported by browser" : settings.noiseSuppression ? "on" : "off"
       } · Echo cancellation: ${String(settings.echoCancellation ?? "not reported")} · Automatic gain: ${String(settings.autoGainControl ?? "not reported")} · ${context.sampleRate} Hz`);
       setMuted(track.muted);
-      track.onmute = () => { setMuted(true); setFrequency(null); setCandidate(null); setLevel(0); };
+      track.onmute = () => { setMuted(true); setFrequency(null); setTracking(false); setCandidate(null); setLevel(0); };
       track.onunmute = () => setMuted(false);
       track.onended = () => { stop(); setError("The microphone disconnected. Press Start microphone to reconnect."); };
       const analyser = context.createAnalyser();
@@ -108,8 +111,10 @@ export function useMicrophone() {
         analyser.getFloatTimeDomainData(samples);
         setLevel(track.muted ? 0 : signalRms(samples));
         const pitch = track.muted ? null : detectPitch(samples, context.sampleRate);
+        if (track.muted) smoother.reset();
         setCandidate(pitch);
         setFrequency(smoother.push(pitch));
+        setTracking(smoother.tracking);
         resources.current.timer = setTimeout(tick, 65);
       };
       tick();
@@ -127,5 +132,5 @@ export function useMicrophone() {
     }
   }, [release, stop]);
 
-  return { status, error, frequency, level, muted, inputInfo, candidate, start, stop };
+  return { status, error, frequency, tracking, level, muted, inputInfo, candidate, start, stop };
 }

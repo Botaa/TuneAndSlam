@@ -79,12 +79,12 @@ export default function Tuner({ initialTuningId }: { initialTuningId?: string })
   const direction = cents === null ? "Pluck one open string" : inTune ? "In tune" : cents < 0 ? "Flat · tighten the string" : "Sharp · loosen the string";
 
   useEffect(() => {
-    if (mode !== "guitar" || stringIndex === null || !inTune || mic.status !== "listening") return;
+    if (mode !== "guitar" || stringIndex === null || !inTune || !mic.tracking || mic.status !== "listening") return;
     const timer = setTimeout(() => {
       setCompleted((previous) => previous.includes(stringIndex) ? previous : [...previous, stringIndex]);
     }, 600);
     return () => clearTimeout(timer);
-  }, [inTune, stringIndex, mode, mic.status, session]);
+  }, [inTune, stringIndex, mode, mic.status, mic.tracking, session]);
 
   const openEditor = (existing?: Tuning) => {
     setDraft(existing ? { ...existing, notes: [...existing.notes] } : { id: "", name: "", notes: [...tuning.notes] });

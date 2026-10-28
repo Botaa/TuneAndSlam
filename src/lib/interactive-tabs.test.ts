@@ -1,10 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { importer } from '@coderline/alphatab';
+import { exporter, importer } from '@coderline/alphatab';
 import { ALPHATEX_MARKER, EXAMPLE_TEX, buildAlphaTex, isInteractiveTab, loopRange, tabNotes, validateTabFile } from './interactive-tabs';
 import { PRESETS } from './tunings';
 import { noteToMidi } from './music';
+import { alphaTabScriptUrl } from './load-alphatab';
 const body = ALPHATEX_MARKER + EXAMPLE_TEX;
 describe('interactive tablature', () => {
+  it('gives blob workers an absolute script URL on local and public origins', () => {
+    expect(alphaTabScriptUrl('https://localhost:8443/tab-player/')).toBe('https://localhost:8443/vendor/alphatab/1.8.4/alphaTab.min.js');
+    expect(alphaTabScriptUrl('https://example.com/songs/test/')).toBe('https://example.com/vendor/alphatab/1.8.4/alphaTab.min.js');
+  });
   it('preserves legacy ASCII tabs without guessing timing', () => {
     expect(isInteractiveTab('e|--0--2--|')).toBe(false);
     expect(tabNotes('e|--0--2--|')).toBe('e|--0--2--|');
@@ -44,5 +49,15 @@ describe('interactive tablature', () => {
     expect(score.tracks).toHaveLength(1);
     expect(score.masterBars).toHaveLength(1);
     expect(() => importer.ScoreLoader.loadScoreFromBytes(new TextEncoder().encode('not a music file'))).toThrow();
+  });
+  it('imports a binary Guitar Pro file with playable notes', () => {
+    const original = importer.ScoreLoader.loadAlphaTex(buildAlphaTex(body, 'standard', 0));
+    const bytes = new exporter.Gp7Exporter().export(original);
+    validateTabFile('practice.gp', bytes.length);
+    const score = importer.ScoreLoader.loadScoreFromBytes(bytes);
+    expect(score.masterBars).toHaveLength(2);
+    expect(score.tracks[0].staves[0].bars[0].voices[0].beats[0].notes[0].fret).toBe(0);
+    expect(score.tracks[0].staves[0].bars[0].voices[0].beats[0].notes[0].string)
+      .toBe(original.tracks[0].staves[0].bars[0].voices[0].beats[0].notes[0].string);
   });
 });

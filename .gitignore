@@ -11,6 +11,7 @@ api/bin/
 api/obj/
 api/.keys/
 api/appsettings.*.json
+quickstart.md
 
 .local/
 public/vendor/alphatab/
